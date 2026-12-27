@@ -1,9 +1,9 @@
 {
   "manifestVersion": 2,
   "id": "agent-team-coordinator",
-  "name": "AI 团队总助理",
-  "version": "0.1.0",
-  "description": "由选定的 Orca 会话派单、核对原生回执并验收。首次使用请在本机离线安装配套 stdio 服务。",
+  "name": "Agent Team Coordinator",
+  "version": "0.1.1",
+  "description": "Assign tasks to AI agents from one Orca session, verify deliveries, and request revisions under the same task ID. Includes a sidebar panel and 14 MCP tools powered by a local Node.js service.",
   "author": {
     "name": "jeffli2002",
     "url": "https://github.com/jeffli2002"
@@ -15,11 +15,42 @@
   },
   "execution": "sandboxed-ui",
   "pluginApi": 1,
+  "cover": {
+    "path": "screenshots/overview.jpg",
+    "alt": "Agent Team Coordinator adds a sidebar, 14 local MCP tools and a task history for reviewing revisions."
+  },
+  "screenshots": [
+    {
+      "path": "screenshots/assign.jpg",
+      "alt": "Illustration of the coordinator routing example task DEMO-01 to a developer and checking receipt.",
+      "caption": "Workflow illustration 1 · Choose an agent and verify who received the task."
+    },
+    {
+      "path": "screenshots/revise.jpg",
+      "alt": "Illustration of DEMO-01 returned in the first round and accepted after a revision in the second.",
+      "caption": "Workflow illustration 2 · Request a revision without losing the original task ID."
+    },
+    {
+      "path": "screenshots/review.png",
+      "alt": "The Example tab in Orca shows a returned release note, its revision, and the accepted file check.",
+      "caption": "Example panel · Follow a two-round review using fictional data."
+    },
+    {
+      "path": "screenshots/setup.png",
+      "alt": "The Setup tab describes the panel and local service, then shows the install command and identity checks.",
+      "caption": "Setup panel · Install the local service, bind a coordinator, and verify its identity."
+    },
+    {
+      "path": "screenshots/query.png",
+      "alt": "The Task query tab offers an ID field and explains sent, delivered, and accepted states.",
+      "caption": "Task query panel · Prepare a request for status, handoff history, or file verification."
+    }
+  ],
   "contributes": {
     "panels": [
       {
         "id": "coordinator",
-        "title": "AI 团队总助理",
+        "title": "Coordinator setup & task queries",
         "icon": "agent",
         "entry": "src/panel.tsx",
         "ui": "components"

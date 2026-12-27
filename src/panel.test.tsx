@@ -1,34 +1,60 @@
 import { assert, mount, test } from 'orca/testing'
 import * as panel from './panel'
 
-test('引导包含离线安装和身份检查', async () => {
+test('English guide explains both contributions, installation and identity checks', async () => {
   const view = await mount(panel)
+  assert.ok(view.find({ text: 'Agent Team Coordinator' }))
+  assert.ok(view.find({ text: 'What it adds' }))
+  assert.ok(view.find({ text: '14 tools' }))
   assert.ok(view.find({ text: 'node scripts/install.mjs' }))
   assert.ok(view.find({ text: 'check_environment' }))
+  assert.ok(view.find({ text: 'discover_agents' }))
   assert.deepEqual(view.errors, [])
   assert.deepEqual(view.warnings, [])
   await view.unmount()
 })
-test('查询参数可切换，清空后不保留上次任务', async () => {
+
+test('a query can change tools and clears its arguments with the ID', async () => {
   const view = await mount(panel)
-  await view.press({ text: '查询助手' })
-  await view.type({ label: '任务编号' }, 'DEMO-01')
+  await view.press({ text: 'Task query' })
+  await view.type({ label: 'Task ID' }, 'REPORT-01')
   assert.ok(view.find({ text: 'task_status' }))
-  await view.select({ label: '要查什么' }, 'task_history')
+  await view.select({ label: 'Question' }, 'task_history')
   assert.ok(view.find({ text: 'task_history' }))
-  await view.press({ text: '清空编号' })
+  await view.press({ text: 'Clear ID' })
   assert.equal(view.find({ text: 'task_history' }), null)
+  assert.equal(view.valueOf({ label: 'Task ID' }), '')
   assert.deepEqual(view.errors, [])
   assert.deepEqual(view.warnings, [])
   await view.unmount()
 })
-test('非法编号不能生成提示，面板不请求主机权限', async () => {
+
+test('invalid IDs produce no request and switching tabs uses no host permission', async () => {
   const view = await mount(panel)
-  await view.press({ text: '查询助手' })
-  await view.type({ label: '任务编号' }, '../foo')
+  await view.press({ text: 'Task query' })
+  await view.type({ label: 'Task ID' }, '../foo')
   assert.equal(view.find({ text: 'task_status' }), null)
   assert.deepEqual(view.refusals, [])
-  await view.press({ text: '首次连接' })
+  await view.press({ text: 'Setup' })
   assert.ok(view.find({ text: 'check_environment' }))
+  await view.unmount()
+})
+
+test('the labeled example prepares a summary query without storing the user’s ID', async () => {
+  const view = await mount(panel)
+  await view.press({ text: 'Example' })
+  assert.ok(view.find({ text: 'Illustrative data only' }))
+  assert.ok(view.find({ text: 'Round 2' }))
+  await view.press({ text: 'Prepare example query' })
+  assert.equal(view.valueOf({ label: 'Task ID' }), 'DEMO-01')
+  assert.ok(view.find({ text: 'task_summary' }))
+  await view.press({ text: 'Clear ID' })
+  await view.type({ label: 'Task ID' }, 'USER-ID')
+  assert.equal(JSON.stringify(view.persisted).includes('USER-ID'), false)
+  await view.press({ text: 'Use example ID' })
+  assert.equal(view.valueOf({ label: 'Task ID' }), 'DEMO-01')
+  assert.deepEqual(view.refusals, [])
+  assert.deepEqual(view.errors, [])
+  assert.deepEqual(view.warnings, [])
   await view.unmount()
 })
