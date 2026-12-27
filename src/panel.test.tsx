@@ -1,5 +1,6 @@
 import { assert, mount, test } from 'orca/testing'
 import * as panel from './panel'
+import { toolGroups } from './tool-guide'
 
 test('English guide explains both contributions, installation and identity checks', async () => {
   const view = await mount(panel)
@@ -9,6 +10,30 @@ test('English guide explains both contributions, installation and identity check
   assert.ok(view.find({ text: 'node scripts/install.mjs' }))
   assert.ok(view.find({ text: 'check_environment' }))
   assert.ok(view.find({ text: 'discover_agents' }))
+  assert.deepEqual(view.errors, [])
+  assert.deepEqual(view.warnings, [])
+  await view.unmount()
+})
+
+test('the setup page toggles the offline tool reference without contacting the host', async () => {
+  const view = await mount(panel)
+  assert.equal(view.find({ text: 'register_receipt' }), null)
+  await view.press({ text: 'Show tool list' })
+  const names = new Set<string>()
+  for (const group of toolGroups) {
+    assert.ok(view.find({ text: group.title }))
+    for (const [name, purpose] of group.entries) {
+      assert.ok(view.find({ text: name }))
+      assert.ok(view.find({ text: purpose }))
+      names.add(name)
+    }
+  }
+  assert.equal(names.size, 14)
+  assert.equal(names.has('dispatch'), false)
+  await view.press({ text: 'Hide tool list' })
+  assert.equal(view.find({ text: 'register_receipt' }), null)
+  assert.ok(view.find({ text: 'Show tool list' }))
+  assert.deepEqual(view.refusals, [])
   assert.deepEqual(view.errors, [])
   assert.deepEqual(view.warnings, [])
   await view.unmount()

@@ -2,21 +2,44 @@
 
 [English](README.md) · [Orca 插件市场](https://orca.dev/plugins/jeffli2002/agent-team-coordinator)
 
-插件 0.1.1 沿用本机 MCP 服务 0.1.0 和原有绑定。更新面板不会自动升级服务。面板默认显示英文。
+插件 0.1.2 沿用本机 MCP 服务 0.1.0 和原有绑定。更新面板不会自动升级服务。面板默认显示英文。
 
 把一件事交给你选定的 Orca 总助理。它用同一个任务编号管理计划、派单、收件、退回和验收。原文件只在指定项目里。本项目采用 MIT 协议开源。0.1.0 已完成 macOS / Orca 1.4.322 真实双轮端到端验收（`antigravity` Worker 派单、回执核验、退回同号补交与终态验收）。
 
 ## 插件提供什么
 
 - **侧栏面板**提供本机接入步骤、任务查询参数和一个虚构的两轮交付示例。它只准备请求，实际操作由绑定的原生会话完成。
-- **14 个本机 MCP 工具**支持发现执行端、制定计划、核实回执、退回补交和验收。只有原生总助理能发送任务。
+- **[14 个本机 MCP 工具](#14-个本机-mcp-工具)**支持发现执行端、制定计划、核实回执、退回补交和验收。
 - **本地任务记录**把同一任务的各轮交付与验收结果串起来，查摘要时可以核对文件在验收后是否被改动。
 
 如果点击市场的 **Open in Orca** 后提示找不到插件，打开 **Settings → Plugins → Refresh catalogs**，等刷新完成后再打开链接。也可直接搜索 **Agent Team Coordinator**。首次使用仍需安装配套本机服务。已从市场安装的用户跳过下方第 2 步，避免重复安装。
 
+### 14 个本机 MCP 工具
+
+打开侧栏 **Setup → What it adds → Show tool list** 查看全部工具名称和用途，点 **Hide tool list** 收起。查看清单无需连接服务。[查看展开截图](screenshots/tools.png)
+
+只有绑定的总助理能在获批后调用原生 `dispatch` 命令发出任务。下面 14 个工具用于准备、核查和验收。
+
+| 序号 | 工具 | 用途 |
+| ---: | --- | --- |
+| 1 | `check_environment` | 检查本机 Node.js 版本，核对当前会话是否为绑定的总助理。 |
+| 2 | `discover_agents` | 列出 Orca 在当前工作区发现的 Agent，或离线查看内置目录。 |
+| 3 | `create_task` | 设定任务编号、目标、验收标准和 `outputs/` 下的交付文件。 |
+| 4 | `plan_task` | 为本轮选择责任角色、执行 Agent 和派单通道。 |
+| 5 | `request_dispatch` | 锁定本轮计划，返回供审批核对的指纹。此时任务尚未发出。 |
+| 6 | `reconcile` | 发送超时后查原生记录，确认原请求是否已经发出，不重复派单。 |
+| 7 | `register_receipt` | 根据 Orca 的原生记录确认执行端已接收任务。 |
+| 8 | `register_delivery` | 核对执行结果和交付路径，记录文件的 SHA-256 摘要。 |
+| 9 | `return_task` | 写明退回原因，在同一任务编号下开启下一轮补交。 |
+| 10 | `accept_task` | 核对文件与评审时的摘要一致后，保存总助理的验收意见。 |
+| 11 | `task_status` | 查询当前轮次、任务状态及已记录的依据。 |
+| 12 | `task_summary` | 查看待办步骤、验收结果，以及当前文件是否仍与验收版本一致。 |
+| 13 | `task_history` | 按先后顺序查看各轮事件，每页最多 100 条。 |
+| 14 | `prepare_handoff` | 校验工具名和参数，交给总助理复核，保留为未执行请求。 |
+
 ## 五分钟离线自检
 
-用本机 Node.js 22.16+（实测 22.23.2）和 Orca 1.4.322+。当前验证平台为 macOS arm64。需要在 Orca 可用的 PATH 中找到 `node`。以下命令在已解包的干净插件目录执行，开发者使用 `release/agent-team-coordinator-0.1.1`。只有开发构建才需要 npm。
+用本机 Node.js 22.16+（实测 22.23.2）和 Orca 1.4.322+。当前验证平台为 macOS arm64。需要在 Orca 可用的 PATH 中找到 `node`。以下命令在已解包的干净插件目录执行，开发者使用 `release/agent-team-coordinator-0.1.2`。只有开发构建才需要 npm。
 
 ```sh
 node scripts/smoke.mjs
@@ -40,14 +63,7 @@ orca plugin check . --json
 
 ## 用法
 
-| 目的 | 工具与边界 |
-| --- | --- |
-| 连接与发现 | `check_environment`、`discover_agents`。内置资料、目标工作区发现、可用性、实测结果分别记录 |
-| 创建与计划 | `create_task` 固定任务、目标、标准和成果路径。`plan_task` 指定角色、Agent 和通道 |
-| 派单 | `request_dispatch` 冻结本轮参数。只有绑定的原生总助理在核对授权后执行 `dispatch`，它不属于 MCP 工具 |
-| 核查 | `task_status`、`reconcile`、`register_receipt`、`register_delivery`。后两者只采信原生记录 |
-| 验收 | `return_task` 退回同号补交。`accept_task` 校验成果摘要、记录总助理的验收说明。`task_summary` 区分历史验收与当前文件是否吻合 |
-| 历史和交接 | `task_history` 用 after 游标翻页。`prepare_handoff` 只返回经过校验、仍未执行的参数 |
+按[工具清单](#14-个本机-mcp-工具)核对每一步。内置目录、工作区发现、账号可用性和实测结果分别记录。
 
 工作流为 `draft → planned → requested → sent → received → delivered → accepted`。派发前先在 SQLite 提交 `unknown`，随后才调用宿主。超时、断线、双重匹配均停在待核状态。只能由 `reconcile` 核查，不能再次发送。真失败或交付缺陷进入 `failed`，允许退回。旧轮次回执不会覆盖新结果。服务不使用 `check` 取走通知，不轮询。
 
@@ -68,7 +84,7 @@ npm ci --ignore-scripts --no-audit --no-fund
 npm run typecheck
 npm test
 npm run packlocal
-cd release/agent-team-coordinator-0.1.1
+cd release/agent-team-coordinator-0.1.2
 node scripts/smoke.mjs
 shasum -a 256 -c ../SHA256SUMS
 ```

@@ -6,6 +6,7 @@ import { writeFileSync, readFileSync, existsSync } from 'node:fs'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { world, temp, create, ref, plan } from './world.mjs'
+import { toolGroups } from '../src/tool-guide.ts'
 
 const manifest = JSON.parse(readFileSync('orca-plugin.json', 'utf8'))
 const entry = manifest.contributes.mcpServers[0]
@@ -47,6 +48,8 @@ test('离线安装幂等、清单原命令异目录直连、未绑定默认拒�
   const m = await connect(t, root, entry)
   const names = await m.list()
   assert.equal(names.length, 14)
+  const listed = toolGroups.flatMap((group) => group.entries.map(([name]) => name))
+  assert.deepEqual(listed.sort(), [...names].sort(), 'Sidebar must match the installed MCP server')
   assert.ok(!names.includes('dispatch') && !names.includes('shell'))
   assert.equal((await m.call('check_environment')).identity, 'not_bound')
   assert.equal((await m.call('discover_agents', { catalogOnly: true })).catalog.length, 47)

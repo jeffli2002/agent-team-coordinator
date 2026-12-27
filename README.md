@@ -11,8 +11,31 @@ Assign work to AI agents from one Orca session. Review the actual file, ask the 
 | In Orca | What you can do |
 | --- | --- |
 | **Coordinator setup & task queries** | Follow setup steps, prepare a status, summary, or history request, and walk through a two-round example in the sidebar. |
-| **Local MCP server** | Give the coordinator 14 tools to discover agents, plan work, check receipts, review deliverables, and request revisions. Sending a task requires the bound Orca session. |
+| **Local MCP server** | Use [14 local MCP tools](#14-local-mcp-tools) to find agents, prepare assignments, verify receipts and review files. |
 | **Task history** | Keep revisions under one task ID. Compare the current file with the accepted copy by its SHA-256 digest. If a send times out, check the original request before doing anything else. |
+
+### 14 local MCP tools
+
+Open **Setup → What it adds → Show tool list** in the sidebar to browse all 14 names and their uses, even before connecting the service. Select **Hide tool list** to collapse it.
+
+Only the bound coordinator can send approved work using Orca’s native `dispatch` command. The 14 tools below help you prepare and verify that work.
+
+| # | MCP tool | What it does |
+| ---: | --- | --- |
+| 1 | `check_environment` | Check the local Node.js version and verify the coordinator’s session identity. |
+| 2 | `discover_agents` | List agents Orca detects in this workspace, or browse the built-in catalog offline. |
+| 3 | `create_task` | Set the task ID, objective, acceptance criteria and output file under `outputs/`. |
+| 4 | `plan_task` | Choose the responsible role, agent and delivery channel for this round. |
+| 5 | `request_dispatch` | Lock the plan for approval and return its fingerprint. The task stays unsent. |
+| 6 | `reconcile` | After a timeout, check whether Orca sent the original request without sending it again. |
+| 7 | `register_receipt` | Confirm from Orca’s records that the assigned agent received the task. |
+| 8 | `register_delivery` | Check the agent’s completion record and file path, then record the file’s SHA-256 digest. |
+| 9 | `return_task` | Record what needs fixing and start another round under the same task ID. |
+| 10 | `accept_task` | Save the coordinator’s review only if the file still matches the reviewed digest. |
+| 11 | `task_status` | Look up the current round, stage and evidence recorded for the task. |
+| 12 | `task_summary` | See what is pending, whether the task was accepted and whether the file still matches. |
+| 13 | `task_history` | Read the timeline across rounds, up to 100 events per page. |
+| 14 | `prepare_handoff` | Validate a tool request for the coordinator to review later. The request stays unexecuted. |
 
 ### Follow one task through review
 
@@ -33,7 +56,7 @@ Use **Orca 1.4.322+** and **Node.js 22.16+**. Orca must be able to run `node`. T
 ### 1. Install the panel and local service
 
 1. Open the [community listing](https://orca.dev/plugins/jeffli2002/agent-team-coordinator) and choose **Open in Orca**. Check the publisher `jeffli2002`, source and permissions before installing. If Orca cannot find the listing, go to **Settings → Plugins → Refresh catalogs**, wait for the refresh, then reopen the link or search for **Agent Team Coordinator**. [Orca tracks this behavior here](https://github.com/stablyai/orca/issues/86519).
-2. Download and extract the [matching source archive](https://github.com/jeffli2002/agent-team-coordinator/archive/refs/tags/v0.1.1.zip) or use your approved package. From its root, review the bundled installer and run the following commands. The first checks both launch paths using a temporary home directory. The second installs the local service for your account.
+2. Download and extract the [matching source archive](https://github.com/jeffli2002/agent-team-coordinator/archive/refs/tags/v0.1.2.zip) or use your approved package. From its root, review the bundled installer and run the following commands. The first checks both launch paths using a temporary home directory. The second installs the local service for your account.
 
 ```sh
 node scripts/smoke.mjs
@@ -42,9 +65,11 @@ node scripts/install.mjs
 
 3. In **Settings → MCP servers → From plugins**, locate `agent-team-coordinator`. Enable it only for the intended workspace. If your setup cannot limit access appropriately, leave it off. Avoid registering a second copy of the same server.
 
-The sidebar runs in Orca's sandbox without extra host capabilities. The MCP service runs as a separate Node.js process with your operating system user's permissions. **Plugin v0.1.1 reuses service v0.1.0.** If you already have that service and a working binding, keep them. The installer checks the bundle and refuses to overwrite different files.
+The sidebar runs in Orca's sandbox without extra host capabilities. The MCP service runs as a separate Node.js process with your operating system user's permissions. **Plugin v0.1.2 reuses service v0.1.0.** If you already have that service and a working binding, keep them. The installer checks the bundle and refuses to overwrite different files.
 
 ![The Setup tab explains the sidebar, the 14 MCP tools and the three connection steps.](screenshots/setup.png)
+
+![The expanded tool list groups the 14 names by planning, handoff, review and tracking.](screenshots/tools.png)
 
 ### 2. Connect one coordinator
 
@@ -72,16 +97,7 @@ Start with a small file in a test project. Ask the coordinator to prepare a plan
 
 > Prepare a task named DEMO-01 for a developer. Draft a short release note in outputs/release.md describing what changed and how to install the update. Show me the agent, acceptance criteria, and destination before you send it.
 
-Only the bound coordinator can use the native `dispatch` command after approval. The sidebar builds requests without reading your ledger or starting work. The MCP tools cover these steps.
-
-| Step | Tools |
-| --- | --- |
-| Verify the session and discover candidates | `check_environment`, `discover_agents` |
-| Set the task, owner and criteria, then freeze the request for review | `create_task`, `plan_task`, `request_dispatch` |
-| Check native evidence and record the handoff | `reconcile`, `register_receipt`, `register_delivery` |
-| Request another round or accept the reviewed file | `return_task`, `accept_task` |
-| Inspect progress, verification and the event log | `task_status`, `task_summary`, `task_history` |
-| Prepare a request for the coordinator | `prepare_handoff` |
+Use the [tool list](#14-local-mcp-tools) to follow each step. The sidebar prepares requests without reading your task history or starting work.
 
 If sending returns `unknown`, use `reconcile` for that round and pause until the result is clear. Retrying a send could duplicate the assignment. When a file arrives, read it against the criteria before accepting. A summary with both `accepted` and `currentVerified` set to `true` means the current file matches the reviewed version.
 
@@ -103,7 +119,7 @@ npm ci --ignore-scripts --no-audit --no-fund
 npm run typecheck
 npm test
 npm run packlocal
-cd release/agent-team-coordinator-0.1.1
+cd release/agent-team-coordinator-0.1.2
 shasum -a 256 -c ../SHA256SUMS
 orca plugin validate . --json
 orca plugin test . --json

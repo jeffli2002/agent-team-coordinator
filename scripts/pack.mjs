@@ -27,6 +27,7 @@ const files = [
   'README.zh-CN.md',
   ...images,
   'src/panel.tsx',
+  'src/tool-guide.ts',
   'src/panel.check.ts',
   'src/panel.test.tsx',
   'dist/server.cjs',

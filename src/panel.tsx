@@ -18,8 +18,9 @@ import {
   Separator,
   Link,
 } from 'orca'
+import { toolGroups } from './tool-guide'
 
-// Remember only the selected guide tab. A user's task ID stays in this panel run.
+// Remember the selected guide view, including the expanded setup page. Task IDs stay in memory.
 const page = atom('page', 'setup', { persist: 'plugin' })
 const task = atom('')
 const operation = atom('task_status')
@@ -30,7 +31,46 @@ const actions = [
 ]
 const guide = 'https://github.com/jeffli2002/agent-team-coordinator#quick-start'
 
+function ToolGuide() {
+  return (
+    <Stack gap="md">
+      <Box direction="row" align="stretch" wrap gap="md">
+        {[toolGroups.slice(0, 2), toolGroups.slice(2)].map((column, i) => (
+          <Box key={i} width={470} grow gap="lg" padding="lg" radius="lg" border>
+            {column.map((group, j) => (
+              <Stack key={group.title} gap="lg">
+                {j === 1 ? <Separator /> : null}
+                <Row>
+                  <Badge tone="accent">{String(i * 2 + j + 1).padStart(2, '0')}</Badge>
+                  <Heading level={3}>{group.title}</Heading>
+                </Row>
+                {group.entries.map(([name, purpose]) => (
+                  <Box key={name} direction="row" wrap align="start" gap="md">
+                    <Box width={160}>
+                      <Code>{name}</Code>
+                    </Box>
+                    <Box width={230} grow>
+                      <Text>{purpose}</Text>
+                    </Box>
+                  </Box>
+                ))}
+              </Stack>
+            ))}
+          </Box>
+        ))}
+      </Box>
+      <Box paddingY="sm">
+        <Text muted>
+          Only the bound coordinator can send approved work using Orca’s native{' '}
+          <Code>dispatch</Code> command.
+        </Text>
+      </Box>
+    </Stack>
+  )
+}
+
 function Setup() {
+  const expanded = read(page) === 'tools'
   return (
     <Stack gap="md">
       <Heading level={2}>What it adds</Heading>
@@ -45,9 +85,19 @@ function Setup() {
           </Text>
         </Box>
         <Box width={270} grow padding="lg" gap="sm" background="muted" radius="lg">
-          <Row wrap>
-            <Badge tone="accent">Local MCP</Badge>
-            <Text weight="semibold">14 tools</Text>
+          <Row wrap justify="between">
+            <Row wrap>
+              <Badge tone="accent">Local MCP</Badge>
+              <Text weight="semibold">14 tools</Text>
+            </Row>
+            <Button
+              variant="outline"
+              size="sm"
+              icon={expanded ? 'remove' : 'add'}
+              onPress={() => set(page, expanded ? 'setup' : 'tools')}
+            >
+              {expanded ? 'Hide tool list' : 'Show tool list'}
+            </Button>
           </Row>
           <Text>
             Find agents, plan a handoff, check receipts, and return work for revision under one task
@@ -55,6 +105,7 @@ function Setup() {
           </Text>
         </Box>
       </Box>
+      {expanded ? <ToolGuide /> : null}
       <Heading level={2}>Connect your coordinator</Heading>
       <Card
         title="1   Install the local service"
@@ -266,7 +317,7 @@ export default function Panel() {
       <Row gap="xs" wrap>
         <Button
           icon="plug"
-          variant={current === 'setup' ? 'solid' : 'ghost'}
+          variant={current === 'setup' || current === 'tools' ? 'solid' : 'ghost'}
           onPress={() => set(page, 'setup')}
         >
           Setup

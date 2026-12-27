@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "agent-team-coordinator",
   "name": "Agent Team Coordinator",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Assign tasks to AI agents from one Orca session, verify deliveries, and request revisions under the same task ID. Includes a sidebar panel and 14 MCP tools powered by a local Node.js service.",
   "author": {
     "name": "jeffli2002",
@@ -20,6 +20,11 @@
     "alt": "Agent Team Coordinator adds a sidebar, 14 local MCP tools and a task history for reviewing revisions."
   },
   "screenshots": [
+    {
+      "path": "screenshots/tools.png",
+      "alt": "The expanded tool list shows the names and purposes of all 14 local MCP tools in four groups.",
+      "caption": "What it adds · Open the tool list to see how to plan, confirm receipt, review files and track progress."
+    },
     {
       "path": "screenshots/assign.jpg",
       "alt": "Illustration of the coordinator routing example task DEMO-01 to a developer and checking receipt.",
