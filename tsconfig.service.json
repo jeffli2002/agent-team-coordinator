@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "strict": true, "noEmit": true, "moduleResolution": "Bundler", "module": "ESNext",
+    "target": "ES2022", "types": ["node"], "skipLibCheck": true,
+    "allowImportingTsExtensions": true, "resolveJsonModule": true
+  },
+  "include": ["service"]
+}

@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-27",
+  "platform": "darwin arm64",
+  "node": "v22.23.2",
+  "orca": "1.4.322",
+  "valid": true,
+  "inspect": {
+    "contentHash": "d2c8aa132046e463f7d771ab6b5cba5797bec7caa895f3f4c0fed2301a6ca077",
+    "fileCount": 13,
+    "totalBytes": 1444076,
+    "plugin": {
+      "pluginKey": "local.agent-team-coordinator",
+      "name": "AI 团队总助理",
+      "version": "0.1.0",
+      "needsApproval": true,
+      "grants": {
+        "execution": "sandboxed-ui",
+        "executionDescription": "Shows its own code in sandboxed panels or editors inside Orca; an editor reads every file it opens.",
+        "capabilities": [],
+        "contributions": [
+          {
+            "kind": "panels",
+            "name": "AI 团队总助理"
+          },
+          {
+            "kind": "mcpServers",
+            "name": "agent-team-coordinator",
+            "detail": "node -e require(require('node:path').join(require('node:os').homedir(),'.agent-team-coordinator','v0.1.0','server.cjs'))"
+          }
+        ]
+      }
+    }
+  },
+  "render": [
+    {
+      "scenario": "day",
+      "issues": [],
+      "warnings": []
+    },
+    {
+      "scenario": "night",
+      "issues": [],
+      "warnings": []
+    }
+  ],
+  "panels": [
+    "引导包含离线安装和身份检查",
+    "查询参数可切换，清空后不保留上次任务",
+    "非法编号不能生成提示，面板不请求主机权限"
+  ],
+  "service": [
+    "官方目录与本版本扩展分开",
+    "result 信封与未知 id",
+    "发现错误和重复记录不等于空目录",
+    "kimi 采用宿主默认模型，不注入发送身份",
+    "dsh 采用宿主默认模型，不注入发送身份",
+    "new-engine 采用宿主默认模型，不注入发送身份",
+    "未安装 阻止派单",
+    "未登录 阻止派单",
+    "禁用 阻止派单",
+    "部分能力 阻止派单",
+    "未授权路由和自选模型被拒绝",
+    "同号重复创建幂等，内容冲突和重复文件被拒绝",
+    "派单时再次核对授权与安装和摘要",
+    "接收必须来自本轮进度，已发不等于接收",
+    "发送超时与进程重启后只对账一次",
+    "无证据或同标记多次命中保留未知",
+    "任务错位 不登记交付",
+    "负责人错位 不登记交付",
+    "执行引擎不符 不登记交付",
+    "项目错位 不登记交付",
+    "过期派单 不登记交付",
+    "伪造报告 不登记交付",
+    "错误信箱来源 不登记交付",
+    "不同轮次 不登记交付",
+    "拒绝任意路径及 shell 参数",
+    "符号链接 不能作为成果",
+    "硬链接 不能作为成果",
+    "成果变更阻断验收",
+    "失败回执禁止通过，允许同号退回",
+    "数据库不得跨绑定复用",
+    "已授权空闲原生终端复用，禁用向终端注入命令",
+    "Bot 只接受授权目标原线回复，不能仅靠已发",
+    "report_path_mismatch 可退回但不能验收",
+    "missing_artifact 可退回但不能验收",
+    "补交沿用原文件不会静默通过",
+    "发送前检查输出目录替换",
+    "发送前检查同名文件抢占",
+    "不同连接只能派发一次",
+    "无 messageId 时仍需唯一且匹配的具名回执",
+    "已完结任务缺少 task-list 的 dispatch_id 时回退 dispatch-show 核验",
+    "重连后丢失身份不得读写",
+    "离线安装幂等、清单原命令异目录直连、未绑定默认拒绝",
+    "离线绝对路径配置跨 cwd，缺少原生会话不使用其他身份",
+    "stdio 端拒绝额外身份、路径及伪造回执字段",
+    "kimi 真实 SDK stdio + 模拟 Orca，退回同号补交、重连验收",
+    "dsh 真实 SDK stdio + 模拟 Orca，退回同号补交、重连验收"
+  ],
+  "smoke": [
+    {
+      "source": "manifest",
+      "tools": 14,
+      "denied": true,
+      "sha": "2639631ecf335dc400be174e98b38e505bbed66dec61503d00c3ad5d8a4e31ff",
+      "ok": true
+    },
+    {
+      "source": "absolute",
+      "tools": 14,
+      "denied": true,
+      "sha": "2639631ecf335dc400be174e98b38e505bbed66dec61503d00c3ad5d8a4e31ff",
+      "ok": true
+    }
+  ],
+  "liveDispatch": true,
+  "liveAgent": "antigravity",
+  "liveRounds": 2,
+  "pluginInstalled": true,
+  "discovery": {
+    "catalog": 47,
+    "host": "local",
+    "ids": [
+      "claude",
+      "codebuddy",
+      "codex",
+      "opencode",
+      "gemini",
+      "antigravity",
+      "kimi",
+      "reasonix",
+      "dsh"
+    ]
+  }
+}

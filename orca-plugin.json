@@ -1,0 +1,39 @@
+{
+  "manifestVersion": 2,
+  "id": "agent-team-coordinator",
+  "name": "AI 团队总助理",
+  "version": "0.1.0",
+  "description": "由选定的 Orca 会话派单、核对原生回执并验收。首次使用请在本机离线安装配套 stdio 服务。",
+  "author": {
+    "name": "jeffli2002",
+    "url": "https://github.com/jeffli2002"
+  },
+  "repository": "https://github.com/jeffli2002/agent-team-coordinator",
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.322"
+  },
+  "execution": "sandboxed-ui",
+  "pluginApi": 1,
+  "contributes": {
+    "panels": [
+      {
+        "id": "coordinator",
+        "title": "AI 团队总助理",
+        "icon": "agent",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "mcpServers": [
+      {
+        "name": "agent-team-coordinator",
+        "command": "node",
+        "args": [
+          "-e",
+          "require(require('node:path').join(require('node:os').homedir(),'.agent-team-coordinator','v0.1.0','server.cjs'))"
+        ]
+      }
+    ]
+  }
+}

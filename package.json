@@ -1,0 +1,28 @@
+{
+  "name": "agent-team-coordinator",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": "https://github.com/jeffli2002/agent-team-coordinator",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "scripts": {
+    "typecheck": "tsc -p . && tsc -p tsconfig.service.json",
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --experimental-transform-types --test test/*.spec.mjs",
+    "packlocal": "node scripts/pack.mjs",
+    "format": "prettier --no-semi --single-quote --print-width 100 --write service src test scripts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "esbuild": "0.28.2",
+    "prettier": "3.10.3",
+    "typescript": "~5.9.3"
+  }
+}

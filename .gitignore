@@ -1,0 +1,7 @@
+node_modules/
+.orca/
+.local/
+*.sqlite*
+*.log
+.DS_Store
+release/
