@@ -16,7 +16,7 @@ Assign work to AI agents from one Orca session. Review the actual file, ask the 
 
 ### 14 local MCP tools
 
-Open **Setup → What it adds → Show tool list** in the sidebar to browse all 14 names and their uses, even before connecting the service. Select **Hide tool list** to collapse it.
+Open **Setup** in the sidebar to see all 14 MCP tools expanded directly under **What it adds**, even before connecting the service. Select **Hide tool list** if you want a compact view of the setup steps below.
 
 Only the bound coordinator can send approved work using Orca’s native `dispatch` command. The 14 tools below help you prepare and verify that work.
 
@@ -56,7 +56,7 @@ Use **Orca 1.4.322+** and **Node.js 22.16+**. Orca must be able to run `node`. T
 ### 1. Install the panel and local service
 
 1. Open the [community listing](https://orca.dev/plugins/jeffli2002/agent-team-coordinator) and choose **Open in Orca**. Check the publisher `jeffli2002`, source and permissions before installing. If Orca cannot find the listing, go to **Settings → Plugins → Refresh catalogs**, wait for the refresh, then reopen the link or search for **Agent Team Coordinator**. [Orca tracks this behavior here](https://github.com/stablyai/orca/issues/86519).
-2. Download and extract the [matching source archive](https://github.com/jeffli2002/agent-team-coordinator/archive/refs/tags/v0.1.2.zip) or use your approved package. From its root, review the bundled installer and run the following commands. The first checks both launch paths using a temporary home directory. The second installs the local service for your account.
+2. Download and extract the [matching source archive](https://github.com/jeffli2002/agent-team-coordinator/archive/refs/tags/v0.1.3.zip) or use your approved package. From its root, review the bundled installer and run the following commands. The first checks both launch paths using a temporary home directory. The second installs the local service for your account.
 
 ```sh
 node scripts/smoke.mjs
@@ -65,11 +65,11 @@ node scripts/install.mjs
 
 3. In **Settings → MCP servers → From plugins**, locate `agent-team-coordinator`. Enable it only for the intended workspace. If your setup cannot limit access appropriately, leave it off. Avoid registering a second copy of the same server.
 
-The sidebar runs in Orca's sandbox without extra host capabilities. The MCP service runs as a separate Node.js process with your operating system user's permissions. **Plugin v0.1.2 reuses service v0.1.0.** If you already have that service and a working binding, keep them. The installer checks the bundle and refuses to overwrite different files.
+The sidebar runs in Orca's sandbox without extra host capabilities. The MCP service runs as a separate Node.js process with your operating system user's permissions. **Plugin v0.1.3 reuses service v0.1.0.** If you already have that service and a working binding, keep them. The installer checks the bundle and refuses to overwrite different files.
 
-![The Setup tab explains the sidebar, the 14 MCP tools and the three connection steps.](screenshots/setup.png)
+![The Setup tab expands all 14 MCP tools under What it adds by default, grouped by planning, handoff, review and tracking.](screenshots/tools.png)
 
-![The expanded tool list groups the 14 names by planning, handoff, review and tracking.](screenshots/tools.png)
+![The Setup tab with the tool list collapsed focuses on the three connection steps.](screenshots/setup.png)
 
 ### 2. Connect one coordinator
 
@@ -119,7 +119,7 @@ npm ci --ignore-scripts --no-audit --no-fund
 npm run typecheck
 npm test
 npm run packlocal
-cd release/agent-team-coordinator-0.1.2
+cd release/agent-team-coordinator-0.1.3
 shasum -a 256 -c ../SHA256SUMS
 orca plugin validate . --json
 orca plugin test . --json

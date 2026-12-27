@@ -2,7 +2,7 @@
 
 [English](README.md) · [Orca 插件市场](https://orca.dev/plugins/jeffli2002/agent-team-coordinator)
 
-插件 0.1.2 沿用本机 MCP 服务 0.1.0 和原有绑定。更新面板不会自动升级服务。面板默认显示英文。
+插件 0.1.3 沿用本机 MCP 服务 0.1.0 和原有绑定。更新面板不会自动升级服务。面板默认显示英文。
 
 把一件事交给你选定的 Orca 总助理。它用同一个任务编号管理计划、派单、收件、退回和验收。原文件只在指定项目里。本项目采用 MIT 协议开源。0.1.0 已完成 macOS / Orca 1.4.322 真实双轮端到端验收（`antigravity` Worker 派单、回执核验、退回同号补交与终态验收）。
 
@@ -16,7 +16,7 @@
 
 ### 14 个本机 MCP 工具
 
-打开侧栏 **Setup → What it adds → Show tool list** 查看全部工具名称和用途，点 **Hide tool list** 收起。查看清单无需连接服务。[查看展开截图](screenshots/tools.png)
+侧栏 **Setup → What it adds** 默认展开列出全部 14 个工具名称和用途，无需先连接服务；点 **Hide tool list** 可收起以聚焦下方接入步骤。[查看默认展开截图](screenshots/tools.png)
 
 只有绑定的总助理能在获批后调用原生 `dispatch` 命令发出任务。下面 14 个工具用于准备、核查和验收。
 
@@ -39,7 +39,7 @@
 
 ## 五分钟离线自检
 
-用本机 Node.js 22.16+（实测 22.23.2）和 Orca 1.4.322+。当前验证平台为 macOS arm64。需要在 Orca 可用的 PATH 中找到 `node`。以下命令在已解包的干净插件目录执行，开发者使用 `release/agent-team-coordinator-0.1.2`。只有开发构建才需要 npm。
+用本机 Node.js 22.16+（实测 22.23.2）和 Orca 1.4.322+。当前验证平台为 macOS arm64。需要在 Orca 可用的 PATH 中找到 `node`。以下命令在已解包的干净插件目录执行，开发者使用 `release/agent-team-coordinator-0.1.3`。只有开发构建才需要 npm。
 
 ```sh
 node scripts/smoke.mjs
@@ -84,7 +84,7 @@ npm ci --ignore-scripts --no-audit --no-fund
 npm run typecheck
 npm test
 npm run packlocal
-cd release/agent-team-coordinator-0.1.2
+cd release/agent-team-coordinator-0.1.3
 node scripts/smoke.mjs
 shasum -a 256 -c ../SHA256SUMS
 ```

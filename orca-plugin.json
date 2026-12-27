@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "agent-team-coordinator",
   "name": "Agent Team Coordinator",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Assign tasks to AI agents from one Orca session, verify deliveries, and request revisions under the same task ID. Includes a sidebar panel and 14 MCP tools powered by a local Node.js service.",
   "author": {
     "name": "jeffli2002",
@@ -22,8 +22,8 @@
   "screenshots": [
     {
       "path": "screenshots/tools.png",
-      "alt": "The expanded tool list shows the names and purposes of all 14 local MCP tools in four groups.",
-      "caption": "What it adds · Open the tool list to see how to plan, confirm receipt, review files and track progress."
+      "alt": "The Setup tab expands all 14 local MCP tools by default under What it adds in four groups.",
+      "caption": "What it adds · All 14 local MCP tools are expanded by default to plan, verify, review and track work."
     },
     {
       "path": "screenshots/assign.jpg",
@@ -42,8 +42,8 @@
     },
     {
       "path": "screenshots/setup.png",
-      "alt": "The Setup tab describes the panel and local service, then shows the install command and identity checks.",
-      "caption": "Setup panel · Install the local service, bind a coordinator, and verify its identity."
+      "alt": "The Setup tab with the tool list collapsed focuses on the install command, session binding, and identity checks.",
+      "caption": "Setup panel · Collapse the tool list to focus on installing the local service, binding and identity checks."
     },
     {
       "path": "screenshots/query.png",

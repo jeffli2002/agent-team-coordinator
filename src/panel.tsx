@@ -20,8 +20,9 @@ import {
 } from 'orca'
 import { toolGroups } from './tool-guide'
 
-// Remember the selected guide view, including the expanded setup page. Task IDs stay in memory.
+// Remember the selected guide view and tool-list state. Task IDs stay in memory.
 const page = atom('page', 'setup', { persist: 'plugin' })
+const toolsExpanded = atom('toolsExpanded', true, { persist: 'plugin' })
 const task = atom('')
 const operation = atom('task_status')
 const actions = [
@@ -70,7 +71,7 @@ function ToolGuide() {
 }
 
 function Setup() {
-  const expanded = read(page) === 'tools'
+  const expanded = read(toolsExpanded)
   return (
     <Stack gap="md">
       <Heading level={2}>What it adds</Heading>
@@ -94,7 +95,7 @@ function Setup() {
               variant="outline"
               size="sm"
               icon={expanded ? 'remove' : 'add'}
-              onPress={() => set(page, expanded ? 'setup' : 'tools')}
+              onPress={() => set(toolsExpanded, !expanded)}
             >
               {expanded ? 'Hide tool list' : 'Show tool list'}
             </Button>
@@ -317,7 +318,7 @@ export default function Panel() {
       <Row gap="xs" wrap>
         <Button
           icon="plug"
-          variant={current === 'setup' || current === 'tools' ? 'solid' : 'ghost'}
+          variant={current !== 'query' && current !== 'example' ? 'solid' : 'ghost'}
           onPress={() => set(page, 'setup')}
         >
           Setup

@@ -15,10 +15,8 @@ test('English guide explains both contributions, installation and identity check
   await view.unmount()
 })
 
-test('the setup page toggles the offline tool reference without contacting the host', async () => {
+test('the setup page expands all 14 MCP tools under What it adds by default and can toggle them offline', async () => {
   const view = await mount(panel)
-  assert.equal(view.find({ text: 'register_receipt' }), null)
-  await view.press({ text: 'Show tool list' })
   const names = new Set<string>()
   for (const group of toolGroups) {
     assert.ok(view.find({ text: group.title }))
@@ -30,9 +28,12 @@ test('the setup page toggles the offline tool reference without contacting the h
   }
   assert.equal(names.size, 14)
   assert.equal(names.has('dispatch'), false)
+  assert.ok(view.find({ text: 'Hide tool list' }))
   await view.press({ text: 'Hide tool list' })
   assert.equal(view.find({ text: 'register_receipt' }), null)
   assert.ok(view.find({ text: 'Show tool list' }))
+  await view.press({ text: 'Show tool list' })
+  assert.ok(view.find({ text: 'register_receipt' }))
   assert.deepEqual(view.refusals, [])
   assert.deepEqual(view.errors, [])
   assert.deepEqual(view.warnings, [])
