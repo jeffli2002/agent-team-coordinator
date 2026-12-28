@@ -5,7 +5,7 @@ import { tools, type Name, Coordinator } from './core.ts'
 import { ensure, safeError } from './types.ts'
 
 export async function serve(core: Coordinator) {
-  const mcp = new McpServer({ name: 'agent-team-coordinator', version: '0.1.0' })
+  const mcp = new McpServer({ name: 'agent-team-coordinator', version: '0.2.0' })
   const text = (x: unknown, error = false) => ({
     content: [{ type: 'text' as const, text: JSON.stringify(x) }],
     isError: error,

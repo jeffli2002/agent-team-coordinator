@@ -2,20 +2,39 @@ import { assert, mount, test } from 'orca/testing'
 import * as panel from './panel'
 import { toolGroups } from './tool-guide'
 
-test('English guide explains both contributions, installation and identity checks', async () => {
+test('Team setup wizard renders presets, 4 steps, install command, and 17 tools', async () => {
   const view = await mount(panel)
   assert.ok(view.find({ text: 'Agent Team Coordinator' }))
+  assert.ok(view.find({ text: 'Build your AI team in 4 steps' }))
   assert.ok(view.find({ text: 'What it adds' }))
-  assert.ok(view.find({ text: '14 tools' }))
+  assert.ok(view.find({ text: '17 tools' }))
   assert.ok(view.find({ text: 'node scripts/install.mjs' }))
-  assert.ok(view.find({ text: 'check_environment' }))
-  assert.ok(view.find({ text: 'discover_agents' }))
+  assert.ok(view.find({ text: 'recommend_team' }))
+  assert.ok(view.find({ text: 'scaffold_team_workspace' }))
+  assert.ok(view.find({ text: 'propose_team_bots' }))
   assert.deepEqual(view.errors, [])
   assert.deepEqual(view.warnings, [])
   await view.unmount()
 })
 
-test('the setup page expands all 14 MCP tools under What it adds by default and can toggle them offline', async () => {
+test('preset and language selectors update role previews without persisting private paths', async () => {
+  const view = await mount(panel)
+  assert.ok(view.find({ text: 'Included roles (5)' }))
+  await view.select({ label: 'Team preset' }, 'solo-dev-team')
+  assert.ok(view.find({ text: 'Included roles (4)' }))
+  assert.ok(view.find({ text: 'QA & Reviewer' }))
+  await view.select({ label: 'Workspace template language' }, 'zh-CN')
+  assert.ok(view.find({ text: '总助理' }))
+  assert.ok(view.find({ text: '10-需求与架构/' }))
+  await view.type({ label: 'Shared workspace folder (optional)' }, '/tmp/my-private-team')
+  assert.equal(JSON.stringify(view.persisted).includes('my-private-team'), false)
+  assert.deepEqual(view.refusals, [])
+  assert.deepEqual(view.errors, [])
+  assert.deepEqual(view.warnings, [])
+  await view.unmount()
+})
+
+test('What it adds expands all 17 MCP tools by default and toggles cleanly offline', async () => {
   const view = await mount(panel)
   const names = new Set<string>()
   for (const group of toolGroups) {
@@ -26,7 +45,7 @@ test('the setup page expands all 14 MCP tools under What it adds by default and 
       names.add(name)
     }
   }
-  assert.equal(names.size, 14)
+  assert.equal(names.size, 17)
   assert.equal(names.has('dispatch'), false)
   assert.ok(view.find({ text: 'Hide tool list' }))
   await view.press({ text: 'Hide tool list' })
@@ -61,8 +80,8 @@ test('invalid IDs produce no request and switching tabs uses no host permission'
   await view.type({ label: 'Task ID' }, '../foo')
   assert.equal(view.find({ text: 'task_status' }), null)
   assert.deepEqual(view.refusals, [])
-  await view.press({ text: 'Setup' })
-  assert.ok(view.find({ text: 'check_environment' }))
+  await view.press({ text: 'Team setup' })
+  assert.ok(view.find({ text: 'recommend_team' }))
   await view.unmount()
 })
 

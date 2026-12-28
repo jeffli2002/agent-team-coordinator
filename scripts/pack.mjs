@@ -28,6 +28,7 @@ const files = [
   ...images,
   'src/panel.tsx',
   'src/tool-guide.ts',
+  'src/team-presets.ts',
   'src/panel.check.ts',
   'src/panel.test.tsx',
   'dist/server.cjs',

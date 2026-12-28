@@ -19,12 +19,31 @@ import {
   Link,
 } from 'orca'
 import { toolGroups } from './tool-guide'
+import {
+  CORE_WORKSPACE_FILES,
+  getPreset,
+  TEAM_PRESETS,
+  type PresetId,
+  type TemplateLang,
+} from './team-presets'
 
-// Remember the selected guide view and tool-list state. Task IDs stay in memory.
+// Remember UI selections only. Workspace paths and task IDs stay in memory and are never persisted.
 const page = atom('page', 'setup', { persist: 'plugin' })
 const toolsExpanded = atom('toolsExpanded', true, { persist: 'plugin' })
+const selectedPreset = atom<PresetId>('preset', 'personal-ai-team', { persist: 'plugin' })
+const selectedLang = atom<TemplateLang>('lang', 'en', { persist: 'plugin' })
+const workspaceInput = atom('')
 const task = atom('')
 const operation = atom('task_status')
+
+const presetOptions = TEAM_PRESETS.map((p) => ({
+  value: p.id,
+  label: `${p.name.en} (${p.roles.length} roles)`,
+}))
+const langOptions = [
+  { value: 'en', label: 'English (en)' },
+  { value: 'zh-CN', label: '简体中文 (zh-CN)' },
+]
 const actions = [
   { value: 'task_status', label: 'Status and current round' },
   { value: 'task_summary', label: 'Acceptance and file verification' },
@@ -33,37 +52,43 @@ const actions = [
 const guide = 'https://github.com/jeffli2002/agent-team-coordinator#quick-start'
 
 function ToolGuide() {
+  const columns = [toolGroups.slice(0, 3), toolGroups.slice(3)]
+  let index = 0
   return (
     <Stack gap="md">
       <Box direction="row" align="stretch" wrap gap="md">
-        {[toolGroups.slice(0, 2), toolGroups.slice(2)].map((column, i) => (
+        {columns.map((column, i) => (
           <Box key={i} width={470} grow gap="lg" padding="lg" radius="lg" border>
-            {column.map((group, j) => (
-              <Stack key={group.title} gap="lg">
-                {j === 1 ? <Separator /> : null}
-                <Row>
-                  <Badge tone="accent">{String(i * 2 + j + 1).padStart(2, '0')}</Badge>
-                  <Heading level={3}>{group.title}</Heading>
-                </Row>
-                {group.entries.map(([name, purpose]) => (
-                  <Box key={name} direction="row" wrap align="start" gap="md">
-                    <Box width={160}>
-                      <Code>{name}</Code>
+            {column.map((group, j) => {
+              index += 1
+              const num = String(index).padStart(2, '0')
+              return (
+                <Stack key={group.title} gap="md">
+                  {j > 0 ? <Separator /> : null}
+                  <Row>
+                    <Badge tone="accent">{num}</Badge>
+                    <Heading level={3}>{group.title}</Heading>
+                  </Row>
+                  {group.entries.map(([name, purpose]) => (
+                    <Box key={name} direction="row" wrap align="start" gap="md">
+                      <Box width={185}>
+                        <Code>{name}</Code>
+                      </Box>
+                      <Box width={210} grow>
+                        <Text>{purpose}</Text>
+                      </Box>
                     </Box>
-                    <Box width={230} grow>
-                      <Text>{purpose}</Text>
-                    </Box>
-                  </Box>
-                ))}
-              </Stack>
-            ))}
+                  ))}
+                </Stack>
+              )
+            })}
           </Box>
         ))}
       </Box>
       <Box paddingY="sm">
         <Text muted>
-          Only the bound coordinator can send approved work using Orca’s native{' '}
-          <Code>dispatch</Code> command.
+          Team setup tools work right away. Strict delivery dispatch still requires a bound
+          coordinator session using Orca’s native <Code>dispatch</Code> command.
         </Text>
       </Box>
     </Stack>
@@ -72,24 +97,145 @@ function ToolGuide() {
 
 function Setup() {
   const expanded = read(toolsExpanded)
+  const presetId = read(selectedPreset)
+  const lang = read(selectedLang)
+  const preset = getPreset(presetId)
+  const customPath = read(workspaceInput).trim()
+  const examplePath = `/path/to/${preset.defaultWorkspaceName[lang]}`
+  const targetPath = customPath || examplePath
+
+  const recommendArgs = JSON.stringify({ preset: presetId, language: lang }, null, 2)
+  const scaffoldArgs = JSON.stringify(
+    { preset: presetId, language: lang, workspacePath: targetPath, apply: false },
+    null,
+    2,
+  )
+  const proposeArgs = JSON.stringify(
+    { preset: presetId, language: lang, workspacePath: targetPath, mode: 'offer' },
+    null,
+    2,
+  )
+
   return (
-    <Stack gap="md">
+    <Stack gap="lg">
+      <Heading level={2}>Build your AI team in 4 steps</Heading>
+      <Card
+        title="Choose a team preset & workspace template"
+        description="Customize roles, shared folders, and language before creating anything. Uses Orca’s native agent scan and bot-creation cards."
+      >
+        <Select
+          label="Team preset"
+          options={presetOptions}
+          value={presetId}
+          onChange={(v) => set(selectedPreset, v as PresetId)}
+        />
+        <Select
+          label="Workspace template language"
+          options={langOptions}
+          value={lang}
+          onChange={(v) => set(selectedLang, v as TemplateLang)}
+        />
+        <Input
+          label="Shared workspace folder (optional)"
+          value={read(workspaceInput)}
+          placeholder={examplePath}
+          maxLength={240}
+          onChange={(v) => set(workspaceInput, v)}
+        />
+        <Text muted>{preset.summary[lang]}</Text>
+        <Separator />
+        <Stack gap="sm">
+          <Text weight="semibold">{`Included roles (${preset.roles.length})`}</Text>
+          {preset.roles.map((r) => (
+            <Row key={r.id} wrap>
+              <Badge tone="accent">{r.name[lang]}</Badge>
+              <Text>{r.owns[lang]}</Text>
+            </Row>
+          ))}
+        </Stack>
+        <Separator />
+        <Stack gap="sm">
+          <Text weight="semibold">Shared workspace & handoff folders</Text>
+          <Row wrap>
+            {CORE_WORKSPACE_FILES.map((f) => (
+              <Code key={f}>{f}</Code>
+            ))}
+            {preset.domains.map((d) => (
+              <Code key={d.dir.en}>{`${d.dir[lang]}/`}</Code>
+            ))}
+            <Code>roles/*/SOUL.md</Code>
+          </Row>
+        </Stack>
+      </Card>
+
+      <Card
+        title="1   Scan installed agents & recommend roles"
+        description="Calls Orca’s local agent list and matches each role to the agents installed on your computer."
+      >
+        <Text>
+          Ask your Orca chat to call <Code>recommend_team</Code> with these arguments:
+        </Text>
+        <CodeView code={recommendArgs} language="json" wrap />
+      </Card>
+
+      <Card
+        title="2   Preview & create your shared workspace"
+        description="Dry-run by default (apply: false). Never overwrites existing files."
+      >
+        <Text>
+          Call <Code>scaffold_team_workspace</Code> to preview <Code>AGENTS.md</Code>,{' '}
+          <Code>MEMORY.md</Code>, <Code>handoffs/</Code>, and per-role <Code>SOUL.md</Code> drafts,
+          then set <Code>apply: true</Code> once confirmed:
+        </Text>
+        <CodeView code={scaffoldArgs} language="json" wrap />
+      </Card>
+
+      <Card
+        title="3   Propose core bots with Orca’s native approval cards"
+        description="Calls orca bot create --offer for each role. Nothing is created until you click Create bot."
+      >
+        <Text>
+          Open or add the shared folder in Orca, then call <Code>propose_team_bots</Code> (use{' '}
+          <Code>mode: "plan"</Code> to inspect CLI commands first):
+        </Text>
+        <CodeView code={proposeArgs} language="json" wrap />
+      </Card>
+
+      <Card
+        title="4   Install the local MCP service (and optional strict verification)"
+        description="Orca 1.4.322 or later   ·   Node.js 22.16 or later"
+      >
+        <Text>
+          Run this once from the plugin folder to install the local service for your account, then
+          enable <Code>agent-team-coordinator</Code> under Settings → MCP servers.
+        </Text>
+        <Code block>node scripts/install.mjs</Code>
+        <Row wrap gap="md">
+          <Text muted>
+            Want SHA-256 deliverable verification and timeout reconciliation? Bind one coordinator
+            session and verify with <Code>check_environment</Code> and <Code>discover_agents</Code>.
+          </Text>
+          <Link href={guide}>Open the setup guide</Link>
+        </Row>
+      </Card>
+
       <Heading level={2}>What it adds</Heading>
       <Box direction="row" gap="md" align="stretch" wrap>
         <Box width={270} grow padding="lg" gap="sm" background="muted" radius="lg">
           <Row wrap>
             <Badge tone="accent">Sidebar</Badge>
-            <Text weight="semibold">Setup and task queries</Text>
+            <Text weight="semibold">Team setup & task queries</Text>
           </Row>
           <Text>
-            Set up a session and prepare queries about task status, history, or file verification.
+            Configure a multi-agent team blueprint, preview shared workspace folders, and prepare
+            verification queries.
           </Text>
         </Box>
         <Box width={270} grow padding="lg" gap="sm" background="muted" radius="lg">
           <Row wrap justify="between">
             <Row wrap>
               <Badge tone="accent">Local MCP</Badge>
-              <Text weight="semibold">14 tools</Text>
+              <Text weight="semibold">17 tools</Text>
             </Row>
             <Button
               variant="outline"
@@ -101,43 +247,18 @@ function Setup() {
             </Button>
           </Row>
           <Text>
-            Find agents, plan a handoff, check receipts, and return work for revision under one task
-            ID.
+            3 team-starter tools (agent scan, shared workspace & handoffs, native bot cards) plus 14
+            strict delivery verification tools.
           </Text>
         </Box>
       </Box>
       {expanded ? <ToolGuide /> : null}
-      <Heading level={2}>Connect your coordinator</Heading>
-      <Card
-        title="1   Install the local service"
-        description="Orca 1.4.322 or later   ·   Node.js 22.16 or later"
-      >
-        <Text>
-          Review the package, then run this once from the plugin folder. The service uses your local
-          account.
-        </Text>
-        <Code block>node scripts/install.mjs</Code>
-      </Card>
-      <Card title="2   Bind one Orca session">
-        <Row wrap gap="md">
-          <Text>
-            Choose a project and a dedicated run. Limit agent access, then run <Code>bind</Code> in
-            the selected session.
-          </Text>
-          <Link href={guide}>Open the setup guide</Link>
-        </Row>
-      </Card>
-      <Card title="3   Verify before assigning work">
-        <Text>
-          In the coordinator session, run <Code>check_environment</Code>. When the identity reads{' '}
-          <Code>verified</Code>, use <Code>discover_agents</Code>.
-        </Text>
-        <Text muted>Check the agent’s sign-in and usage limits before you send a task.</Text>
-      </Card>
+
       <Callout tone="warning" title="Missing a native session?">
         <Text>
-          Use <Code>prepare_handoff</Code> to prepare a request for the coordinator. Keep
-          credentials and session tokens private.
+          Use <Code>prepare_handoff</Code> to prepare a verified request for your coordinator, or
+          use <Code>mode: "plan"</Code> in <Code>propose_team_bots</Code> to copy native commands.
+          Keep credentials and session tokens private.
         </Text>
       </Callout>
     </Stack>
@@ -312,7 +433,8 @@ export default function Panel() {
           <Badge>Local MCP</Badge>
         </Row>
         <Text muted>
-          Assign work from one Orca session and follow each delivery through review.
+          Set up a non-overlapping AI team on top of Orca’s native bots, then track deliveries with
+          verifiable handoffs.
         </Text>
       </Stack>
       <Row gap="xs" wrap>
@@ -321,7 +443,7 @@ export default function Panel() {
           variant={current !== 'query' && current !== 'example' ? 'solid' : 'ghost'}
           onPress={() => set(page, 'setup')}
         >
-          Setup
+          Team setup
         </Button>
         <Button
           icon="search"
@@ -341,7 +463,7 @@ export default function Panel() {
       {current === 'query' ? <Query /> : current === 'example' ? <Walkthrough /> : <Setup />}
       <Separator />
       <Text muted size="xs">
-        This panel prepares requests. Your coordinator runs them in the bound Orca session.
+        This panel prepares team setup and query payloads offline. Your Orca session runs them.
       </Text>
     </Stack>
   )

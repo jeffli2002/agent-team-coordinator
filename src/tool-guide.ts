@@ -1,7 +1,21 @@
 // This is an offline reference. It never connects to a server or invokes a tool.
 export const toolGroups = [
   {
-    title: 'Set up and plan',
+    title: 'Set up your AI team',
+    entries: [
+      ['recommend_team', 'Scan installed Orca agents and recommend a non-overlapping team.'],
+      [
+        'scaffold_team_workspace',
+        'Preview or create shared AGENTS.md, MEMORY.md, handoffs/ and SOUL.md drafts.',
+      ],
+      [
+        'propose_team_bots',
+        'Prepare or open native Orca Create-bot approval cards for core roles.',
+      ],
+    ],
+  },
+  {
+    title: 'Verify session and plan',
     entries: [
       ['check_environment', 'Check the runtime and coordinator identity.'],
       ['discover_agents', 'Find workspace agents or browse the offline catalog.'],

@@ -47,12 +47,27 @@ test('离线安装幂等、清单原命令异目录直连、未绑定默认拒�
   assert.deepEqual(install(root), out)
   const m = await connect(t, root, entry)
   const names = await m.list()
-  assert.equal(names.length, 14)
+  assert.equal(names.length, 17)
   const listed = toolGroups.flatMap((group) => group.entries.map(([name]) => name))
   assert.deepEqual(listed.sort(), [...names].sort(), 'Sidebar must match the installed MCP server')
   assert.ok(!names.includes('dispatch') && !names.includes('shell'))
   assert.equal((await m.call('check_environment')).identity, 'not_bound')
   assert.equal((await m.call('discover_agents', { catalogOnly: true })).catalog.length, 47)
+  const rec = await m.call('recommend_team', { preset: 'personal-ai-team', offline: true })
+  assert.equal(rec.roles.length, 5)
+  const preview = await m.call('scaffold_team_workspace', {
+    workspacePath: join(root, 'preview-team'),
+    preset: 'solo-dev-team',
+    apply: false,
+  })
+  assert.equal(preview.applied, false)
+  assert.ok(preview.summary.wouldCreate >= 12)
+  const botPlan = await m.call('propose_team_bots', {
+    preset: 'content-studio',
+    availableAgents: ['claude'],
+    mode: 'plan',
+  })
+  assert.equal(botPlan.proposals.length, 4)
   assert.equal((await m.raw('create_task', create)).isError, true)
   assert.equal((await m.raw('dispatch', {})).isError, true)
   const fallback = await m.call('prepare_handoff', {

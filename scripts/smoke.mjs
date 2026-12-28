@@ -36,6 +36,11 @@ const inputs =
       params: { name: 'discover_agents', arguments: { catalogOnly: true } },
     },
     { id: 5, method: 'tools/call', params: { name: 'task_status', arguments: { id: 'demo' } } },
+    {
+      id: 6,
+      method: 'tools/call',
+      params: { name: 'recommend_team', arguments: { preset: 'personal-ai-team', offline: true } },
+    },
   ]
     .map((row) => JSON.stringify({ jsonrpc: '2.0', ...row }))
     .join('\n') + '\n'
@@ -56,11 +61,12 @@ try {
       .map((line) => JSON.parse(line))
     const reply = (id) => out.find((x) => x.id === id).result
     assert.equal(reply(1).serverInfo.name, entry.name)
-    assert.equal(reply(2).tools.length, 14)
+    assert.equal(reply(2).tools.length, 17)
     assert.equal(JSON.parse(reply(3).content[0].text).identity, 'not_bound')
     assert.equal(JSON.parse(reply(4).content[0].text).catalog.length, 47)
     assert.equal(reply(5).isError, true)
-    console.log(JSON.stringify({ source, tools: 14, denied: true, sha: install.sha, ok: true }))
+    assert.equal(JSON.parse(reply(6).content[0].text).roles.length, 5)
+    console.log(JSON.stringify({ source, tools: 17, denied: true, sha: install.sha, ok: true }))
   }
 } finally {
   rmSync(home, { recursive: true, force: true })

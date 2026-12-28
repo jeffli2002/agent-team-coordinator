@@ -14,7 +14,7 @@ import {
 const [major, minor] = process.versions.node.split('.').map(Number)
 if (major < 22 || (major === 22 && minor < 16)) throw Error('Node 22.16+ required')
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
-const dir = join(homedir(), '.agent-team-coordinator', 'v0.1.0')
+const dir = join(homedir(), '.agent-team-coordinator', 'v0.2.0')
 const read = (name) => readFileSync(join(root, 'dist', name))
 const bytes = read('server.cjs')
 const sha = createHash('sha256').update(bytes).digest('hex')

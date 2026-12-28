@@ -27,10 +27,28 @@ import {
   type Task,
 } from './types.ts'
 import { catalog } from './catalog.ts'
+import {
+  runProposeTeamBots,
+  runRecommendTeam,
+  runScaffoldTeamWorkspace,
+  teamSchemas,
+} from './team.ts'
 
 const round = z.number().int().min(1).max(999)
 const ref = { id, round }
 export const tools = {
+  recommend_team: [
+    'Scan installed Orca agents and recommend a non-overlapping multi-bot team blueprint (3 presets, EN/ZH)',
+    teamSchemas.recommend_team,
+  ],
+  scaffold_team_workspace: [
+    'Preview (default) or create shared AGENTS.md, MEMORY.md, tasks/index.md, handoffs/, outputs/ and SOUL.md drafts without overwriting existing files',
+    teamSchemas.scaffold_team_workspace,
+  ],
+  propose_team_bots: [
+    'Build or launch native Orca bot-creation approval cards (orca bot create --offer) for your core roles',
+    teamSchemas.propose_team_bots,
+  ],
   check_environment: ['检查身份与本机环境，不返回凭据', z.strictObject({})],
   discover_agents: [
     '查询官方目录和授权工作区的动态发现结果',
@@ -141,6 +159,9 @@ export class Coordinator {
   run(name: Name, input: unknown): unknown {
     ensure(Object.hasOwn(tools, name), 'unknown_tool')
     const x: any = tools[name][1].parse(input)
+    if (name === 'recommend_team') return runRecommendTeam(x)
+    if (name === 'scaffold_team_workspace') return runScaffoldTeamWorkspace(x)
+    if (name === 'propose_team_bots') return runProposeTeamBots(x)
     if (name === 'check_environment') {
       let identity = 'verified'
       try {
@@ -149,7 +170,7 @@ export class Coordinator {
         identity = safeError(e)
       }
       return {
-        version: '0.1.0',
+        version: '0.2.0',
         node: process.version,
         identity,
         send: 'native_bridge_only',

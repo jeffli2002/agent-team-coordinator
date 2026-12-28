@@ -8,7 +8,7 @@ import { Ledger } from './store.ts'
 import { serve } from './mcp.ts'
 import { catalog } from './catalog.ts'
 
-const base = join(homedir(), '.agent-team-coordinator', 'v0.1.0')
+const base = join(homedir(), '.agent-team-coordinator', 'v0.2.0')
 const config = join(base, 'binding.json'),
   file = join(base, 'ledger.sqlite')
 function input(s: string) {
