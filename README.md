@@ -1,8 +1,10 @@
 # Agent Team Coordinator
 
-[Orca plugin directory](https://orca.dev/plugins/jeffli2002/agent-team-coordinator) · [简体中文](README.zh-CN.md) · [Quick start](#quick-start)
+**English** | **[简体中文文档 (README.zh-CN.md)](README.zh-CN.md)** · [Orca plugin directory](https://orca.dev/plugins/jeffli2002/agent-team-coordinator) · [Quick start](#quick-start)
 
 Build a non-overlapping AI team on top of Orca’s native agents and bots in 4 steps—scan installed agents on your computer, scaffold a shared operating workspace (`AGENTS.md`, `MEMORY.md`, `handoffs/`, and per-role `SOUL.md` drafts), launch native Orca bot-creation cards, and optionally track strict file deliverables under one task ID.
+
+> **中文用户**：完整简体中文说明、功能示意图、17 个 MCP 工具清单与 4 步快速开始指南请查看 **[简体中文说明（README.zh-CN.md）](README.zh-CN.md)**。
 
 ![Product overview showing the 4-step team wizard, shared workspace, and 17 MCP tools.](screenshots/overview.jpg)
 
