@@ -19,7 +19,7 @@
 
 ### 17 个本机 MCP 工具
 
-侧栏 **Team setup → What it adds** 默认展开列出全部 17 个工具名称和用途，无需先连接服务；点 **Hide tool list** 可收起。前 3 个团队搭建工具**无需绑定台账即可直接使用**；后 14 个严格验收工具需在绑定的总助理会话中使用（真正派单由总助理调用原生 `dispatch`）。
+侧栏 **What it adds (17)** 默认展开列出全部 17 个工具名称和用途，无需先连接服务；点 **Hide tool list** 可收起。[查看总览封面](screenshots/overview.jpg) · [查看团队搭建流程图](screenshots/team-flow.jpg) · [查看 4 步向导截图](screenshots/setup.png) · [查看 17 工具截图](screenshots/tools.png) 前 3 个团队搭建工具**无需绑定台账即可直接使用**；后 14 个严格验收工具需在绑定的总助理会话中使用（真正派单由总助理调用原生 `dispatch`）。
 
 | 序号 | 工具 | 分组 | 用途 |
 | ---: | --- | --- | --- |
@@ -64,7 +64,7 @@ npm ci --ignore-scripts --no-audit --no-fund
 npm run typecheck
 npm test
 npm run packlocal
-cd release/agent-team-coordinator-0.2.0
+cd release/agent-team-coordinator-0.2.1
 shasum -a 256 -c ../SHA256SUMS
 orca plugin validate . --json
 orca plugin test . --json

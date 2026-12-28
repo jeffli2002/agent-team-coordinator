@@ -4,7 +4,9 @@
 
 Build a non-overlapping AI team on top of Orca’s native agents and bots in 4 steps—scan installed agents on your computer, scaffold a shared operating workspace (`AGENTS.md`, `MEMORY.md`, `handoffs/`, and per-role `SOUL.md` drafts), launch native Orca bot-creation cards, and optionally track strict file deliverables under one task ID.
 
-![Product overview showing the sidebar, MCP tools and task history.](screenshots/overview.jpg)
+![Product overview showing the 4-step team wizard, shared workspace, and 17 MCP tools.](screenshots/overview.jpg)
+
+![Team setup flow from scanning local agents to scaffolding shared workspace folders and launching native Orca bots.](screenshots/team-flow.jpg)
 
 ## What it adds
 
@@ -24,7 +26,11 @@ Every preset supports adding, removing, or renaming roles and folders before any
 
 ### 17 local MCP tools
 
-Open **Team setup** in the sidebar to see all 17 MCP tools expanded directly under **What it adds**, even before connecting the service. Select **Hide tool list** if you want a compact view.
+Open **What it adds (17)** in the sidebar to see all 17 MCP tools expanded across five groups, even before connecting the service. Select **Hide tool list** if you want a compact view.
+
+![The Team setup tab showing the 4-step AI team starter wizard, presets, roles, and shared workspace folders.](screenshots/setup.png)
+
+![The What it adds tab showing all 17 local MCP tools expanded in five groups.](screenshots/tools.png)
 
 The first **3 team-setup tools** work right away without binding a task ledger. The remaining **14 strict verification tools** keep multi-round handoffs and SHA-256 deliverable checks tied to one bound Orca coordinator session (only the bound coordinator runs Orca’s native `dispatch` command).
 
@@ -65,7 +71,7 @@ Use **Orca 1.4.322+** and **Node.js 22.16+**. Orca must be able to run `node`.
 ### 1. Install the panel and local service
 
 1. Open the [community listing](https://orca.dev/plugins/jeffli2002/agent-team-coordinator) and choose **Open in Orca**. Check the publisher `jeffli2002`, source and permissions before installing. If Orca cannot find the listing, go to **Settings → Plugins → Refresh catalogs**, wait for the refresh, then reopen the link or search for **Agent Team Coordinator**.
-2. Download and extract the [matching source archive](https://github.com/jeffli2002/agent-team-coordinator/archive/refs/tags/v0.2.0.zip) or use your approved package. From its root, run:
+2. Download and extract the [matching source archive](https://github.com/jeffli2002/agent-team-coordinator/archive/refs/tags/v0.2.1.zip) or use your approved package. From its root, run:
 
 ```sh
 node scripts/smoke.mjs
@@ -106,7 +112,7 @@ npm ci --ignore-scripts --no-audit --no-fund
 npm run typecheck
 npm test
 npm run packlocal
-cd release/agent-team-coordinator-0.2.0
+cd release/agent-team-coordinator-0.2.1
 shasum -a 256 -c ../SHA256SUMS
 orca plugin validate . --json
 orca plugin test . --json

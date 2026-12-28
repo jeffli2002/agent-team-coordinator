@@ -2,12 +2,10 @@ import { assert, mount, test } from 'orca/testing'
 import * as panel from './panel'
 import { toolGroups } from './tool-guide'
 
-test('Team setup wizard renders presets, 4 steps, install command, and 17 tools', async () => {
+test('Team setup wizard renders presets, 4 steps, install command, and links to 17 tools', async () => {
   const view = await mount(panel)
   assert.ok(view.find({ text: 'Agent Team Coordinator' }))
   assert.ok(view.find({ text: 'Build your AI team in 4 steps' }))
-  assert.ok(view.find({ text: 'What it adds' }))
-  assert.ok(view.find({ text: '17 tools' }))
   assert.ok(view.find({ text: 'node scripts/install.mjs' }))
   assert.ok(view.find({ text: 'recommend_team' }))
   assert.ok(view.find({ text: 'scaffold_team_workspace' }))
@@ -36,6 +34,9 @@ test('preset and language selectors update role previews without persisting priv
 
 test('What it adds expands all 17 MCP tools by default and toggles cleanly offline', async () => {
   const view = await mount(panel)
+  await view.press({ text: 'What it adds (17)' })
+  assert.ok(view.find({ text: 'What it adds' }))
+  assert.ok(view.find({ text: '17 tools' }))
   const names = new Set<string>()
   for (const group of toolGroups) {
     assert.ok(view.find({ text: group.title }))
